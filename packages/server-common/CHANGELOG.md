@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.1
+
+### Patch Changes
+
+- 0636e5e: Replace Object.create(null) with plain objects and writeKey.
+- Updated dependencies [60b8056]
+- Updated dependencies [0636e5e]
+  - @smithy/core@3.43.4
+
 ## 0.7.0
 
 ### Minor Changes

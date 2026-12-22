@@ -1,5 +1,12 @@
 # Change Log
 
+## 3.43.4
+
+### Patch Changes
+
+- 60b8056: Fix parsing of RFC 850 dates in _parseRfc7231DateTime: accept Wednesday and Saturday, and resolve two-digit years per RFC 7231.
+- 0636e5e: Replace Object.create(null) with plain objects and writeKey.
+
 ## 3.43.3
 
 ### Patch Changes
