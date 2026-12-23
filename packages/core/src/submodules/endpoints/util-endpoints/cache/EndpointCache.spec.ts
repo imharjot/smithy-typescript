@@ -1,6 +1,7 @@
 import { describe, expect, test as it } from "vitest";
 
 import { EndpointCache } from "./EndpointCache";
+import { CLIENT_PARAMS } from "./clientParams";
 
 describe(EndpointCache.name, () => {
   const endpoint1: any = {};
@@ -95,5 +96,30 @@ describe(EndpointCache.name, () => {
 
     expect(cache.get({ A: "b", B: "b1" }, () => endpoint2)).toBe(endpoint2);
     expect(cache.size()).toEqual(size + 1);
+  });
+
+  describe("client areas", () => {
+    const area = (region: string) => ({ values: { Region: region }, areaKey: JSON.stringify([["Region", region]]) });
+    const params = (region: string, extra: Record<string, unknown>) => ({
+      Region: region,
+      ...extra,
+      [CLIENT_PARAMS]: area(region),
+    });
+
+    it("separates entries by client values and shares them between equal clients", () => {
+      const cache = new EndpointCache({ size: 50, params: ["Region", "Bucket"] });
+
+      expect(cache.get(params("us-east-1", { Bucket: "a" }), () => endpoint1)).toBe(endpoint1);
+      expect(cache.get(params("us-east-1", { Bucket: "a" }), () => endpoint2)).toBe(endpoint1);
+      expect(cache.get(params("eu-west-1", { Bucket: "a" }), () => endpoint2)).toBe(endpoint2);
+      expect(cache.size()).toEqual(2);
+    });
+
+    it("keys on a client value that the request overrides", () => {
+      const cache = new EndpointCache({ size: 50, params: ["Region", "Bucket"] });
+
+      expect(cache.get(params("us-east-1", { Bucket: "a" }), () => endpoint1)).toBe(endpoint1);
+      expect(cache.get({ ...params("us-east-1", { Bucket: "a" }), Region: "other" }, () => endpoint2)).toBe(endpoint2);
+    });
   });
 });

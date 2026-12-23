@@ -1,5 +1,5 @@
 import { getSmithyContext } from "@smithy/core/client";
-import { resolveParams, type EndpointParameterInstructions } from "@smithy/core/endpoints";
+import { mergeEndpointParameters, resolveParams, type EndpointParameterInstructions } from "@smithy/core/endpoints";
 import type { EndpointParameters, EndpointV2, HandlerExecutionContext, Logger } from "@smithy/types";
 
 import type { HttpAuthOption } from "./HttpAuthScheme";
@@ -130,5 +130,5 @@ export const createEndpointRuleSetHttpAuthSchemeParametersProvider =
       { getEndpointParameterInstructions: instructionsFn! },
       config as Record<string, unknown>
     );
-    return Object.assign(defaultParameters, endpointParameters) as TParameters;
+    return mergeEndpointParameters(defaultParameters, endpointParameters) as TParameters;
   };

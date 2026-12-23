@@ -46,6 +46,7 @@ export const endpointMiddleware = bindEndpointMiddleware(getEndpointFromConfig);
 export const getEndpointPlugin = bindGetEndpointPlugin(getEndpointFromConfig);
 
 export {
+  mergeEndpointParameters,
   resolveParams,
   type EndpointParameterInstructionsSupplier,
 } from "./middleware-endpoint/adaptors/getEndpointFromInstructions";

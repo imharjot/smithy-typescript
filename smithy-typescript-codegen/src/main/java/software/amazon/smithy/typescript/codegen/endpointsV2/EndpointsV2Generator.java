@@ -448,6 +448,8 @@ public final class EndpointsV2Generator implements Runnable {
                         settings.generateEndpointBdd() ? "decideEndpoint(bdd" : "resolveEndpoint(ruleSet"
                     );
                 }
+                // The middleware reads the cache to skip parameter resolution for inputs it has seen.
+                writer.write("defaultEndpointResolver.cache = cache;");
             }
         );
     }

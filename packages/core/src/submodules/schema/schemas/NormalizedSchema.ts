@@ -48,6 +48,8 @@ const anno = {
    * For non-object refs, we use `simpleSchemaCache(N|S)`.
    */
   ns: Symbol.for("@smithy/ns"),
+
+  ms: Symbol.for("@smithy/nor-struct-ms"),
 };
 
 /**
@@ -439,14 +441,27 @@ export class NormalizedSchema implements INormalizedSchema {
    * @deprecated use (checked) structIterator instead.
    *
    * @returns a map of member names to member schemas (normalized).
+   * CAUTION: the same object is returned on each call for a static structure schema. Do not modify it.
    */
   public getMemberSchemas(): Record<string, NormalizedSchema> {
+    const struct = this.getSchema() as StaticStructureSchema & {
+      [anno.ms]?: [number, Record<string, NormalizedSchema>];
+    };
+    const cacheable = this.isStructSchema() && isStaticSchema(struct) && Array.isArray(struct[4]);
+    const cached = cacheable ? struct[anno.ms] : undefined;
+    // the cached object is only valid while the member list has the same length.
+    if (cached && cached[0] === struct[4].length) {
+      return cached[1];
+    }
     const buffer = {} as any;
     try {
       for (const [k, v] of this.structIterator()) {
         buffer[k] = v;
       }
     } catch (ignored) {}
+    if (cacheable) {
+      struct[anno.ms] = [struct[4].length, buffer];
+    }
     return buffer;
   }
 
